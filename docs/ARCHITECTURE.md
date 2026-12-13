@@ -55,15 +55,15 @@ This document describes how Self-Improving Agents (SIA) is built and why. Decisi
 ```python
 class TicketState(TypedDict):
     run_id: str
-    ticket: Ticket                      # id, channel, text, customer_tier
-    intent: str | None                  # set by Triage
-    risk: Literal["low", "high"] | None # set by Triage, may be raised by Compliance
-    context: list[DocChunk]             # set by Researcher
-    draft: Draft | None                 # reply text + optional proposed action
-    compliance: ComplianceResult | None # redactions, policy flags, final risk
-    approval: Approval | None           # human decision + comment
-    history: list[StepRecord]           # agent, input summary, output, tokens, cost, latency
-    budget: Budget                      # max_steps, max_cost_eur, spent
+    ticket: Ticket  # id, channel, text, customer_tier
+    intent: str | None  # set by Triage
+    risk: Literal["low", "high"] | None  # set by Triage, may be raised by Compliance
+    context: list[DocChunk]  # set by Researcher
+    draft: Draft | None  # reply text + optional proposed action
+    compliance: ComplianceResult | None  # redactions, policy flags, final risk
+    approval: Approval | None  # human decision + comment
+    history: list[StepRecord]  # agent, input summary, output, tokens, cost, latency
+    budget: Budget  # max_steps, max_cost_eur, spent
     status: Literal["running", "awaiting_approval", "done", "escalated", "failed"]
 ```
 
@@ -145,6 +145,7 @@ class Attempt(TypedDict):
     passed: bool
     review_reason: str | None
     cost_eur: float
+
 
 # TicketState gains:
 attempts: list[Attempt]
