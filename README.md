@@ -168,24 +168,25 @@ sia/
 
 ## Quickstart
 
-> Planned — becomes runnable at milestone 1.
-
 ```bash
 git clone https://github.com/Carlhe4/sia && cd sia
-cp .env.example .env          # add one model provider key
-docker compose up -d          # postgres, langfuse, api, console
-make seed                     # load sample tickets + golden set
-make run TICKET=examples/refund_request.json
-make eval                     # run full eval suite
-make report                   # regenerate results table + chart
+uv sync
+uv run pytest -q                                   # unit tests, no API key needed
+uv run sia examples/refund_request.json --fake     # offline demo with canned answers
+
+cp .env.example .env                               # add your ANTHROPIC_API_KEY
+uv run sia examples/refund_request.json            # one ticket, real model, you approve
+uv run sia-eval                                    # score the agents on all eval cases
 ```
+
+See [`evals/README.md`](evals/README.md) for the eval suite and labelling guide.
 
 ---
 
 ## Roadmap
 
-- [ ] **M1 — Core loop:** Supervisor + Triage + Resolver in LangGraph, one ticket end to end, human approval interrupt
-- [ ] **M2 — Evals:** golden set (100 labelled tickets), programmatic checks, eval gate in CI
+- [x] **M1 — Core loop:** Supervisor + Triage + Resolver in LangGraph, one ticket end to end, human approval interrupt
+- [x] **M2 — Evals:** 40 labelled golden cases + regression set, 7 deterministic checks, history, baseline gate
 - [ ] **M3 — Observability:** Langfuse tracing, cost per agent, first trace-driven postmortem
 - [ ] **M4 — Judge calibration:** LLM judge, agreement vs human labels, documented fixes
 - [ ] **M4.5 — Model cascade:** tiered models with automatic escalation on failed review, adaptive starting tier, cost-vs-quality report

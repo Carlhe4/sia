@@ -16,7 +16,7 @@ from langgraph.types import interrupt
 from sia.config import DEFAULT_SETTINGS, Settings
 from sia.models import Generation, ModelClient
 from sia.policy import assess_risk
-from sia.prompts import ACTIVE_VERSIONS, load_prompt
+from sia.prompts import active_version, load_prompt
 from sia.schemas import Draft, Risk, Ticket, TriageResult
 
 Route = Literal["triage", "resolver", "human_approval", "finalize", "escalate"]
@@ -97,7 +97,7 @@ def _record(agent: str, gen: Generation[Any], summary: str) -> StepRecord:
     return {
         "agent": agent,
         "model": gen.model,
-        "prompt_version": ACTIVE_VERSIONS.get(agent, "-"),
+        "prompt_version": active_version(agent),
         "input_tokens": gen.input_tokens,
         "output_tokens": gen.output_tokens,
         "cost_eur": gen.cost_eur,

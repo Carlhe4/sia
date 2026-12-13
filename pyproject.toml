@@ -14,6 +14,7 @@ dependencies = [
 
 [project.scripts]
 sia = "sia.cli:main"
+sia-eval = "sia.evals.cli:entrypoint"
 
 [dependency-groups]
 dev = [

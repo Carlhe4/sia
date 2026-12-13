@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Eval run details (summaries are kept in evals/report/history.jsonl)
+evals/results/
