@@ -12,18 +12,32 @@ Self-Improving Agents (SIA) is a LangGraph-orchestrated team of AI agents that r
 
 All numbers come from real eval runs (`uv run sia-eval`, 42 labelled cases, Claude Haiku), recorded in [`evals/report/history.jsonl`](evals/report/history.jsonl).
 
-| Metric | Baseline (Triage v1) | Current (Triage v2) |
+| Metric | Baseline (Triage v1) | Current (Triage v2 + Resolver v2) |
 |---|---|---|
-| Cases passed | 29/42 (69.0%) | **37/42 (88.1%)** |
+| Cases passed | 29/42 (69.0%) | **41/42 (97.6%)**, same in 2 runs |
 | Correct "needs human approval" decisions | 71.4% | **97.6%** |
 | Help requests sent to a human unnecessarily | 12 | **1** |
 | Risky tickets that skipped approval | 0 | **0** |
+| Replies claiming an action happened before approval | 3.5 per run (Resolver v1) | **0** |
 | Regression cases (real failures found in traces) | 1/2 | **2/2** |
-| Cost per full eval run (42 tickets) | €0.0159 | €0.0168 |
-| Average latency per ticket | 2.5 s | 2.4 s |
-| LLM judge agreement with human labels | not built yet (M4) | |
+| Cost per full eval run (42 tickets) | €0.0159 | €0.0173 |
+| Average latency per ticket | 2.5 s | 2.6 s |
+| LLM judge agreement with human labels | not built yet | |
 
 How it got there: a checker bug fixed (5 false positives), a prompt rewrite (Triage v2: questions are not risks; money limits live in code), and one label corrected after the model turned out to be right. Details in [`docs/log/001-triage-over-escalation.md`](docs/log/001-triage-over-escalation.md).
+
+### Do more agents help? Measured.
+
+Three multi-agent patterns were built as switchable LangGraph configurations and compared with a one-rule prompt fix on the same 42 cases, 2 runs each ([spec 004](docs/specs/004-orchestration-patterns.md)):
+
+| Configuration | Pass rate | Model calls/ticket | Cost vs control | Latency |
+|---|---|---|---|---|
+| **Single agent, Resolver v2 (prompt fix)** | **97.6%** | 2.0 | 1.0× | 2.6 s |
+| Best of 3 drafts (`Send` fan-out + selector) | 94.0% | 5.0 | 2.6× | 3.9 s |
+| Builder + verifier | 88.1% | 3.8 | 1.9× | 4.8 s |
+| 3 parallel specialist reviewers | 88.1% | 6.7 | 2.8× | 4.8 s |
+
+None met the success criteria set before building, so the default stays a single agent. Most failures came from one repeated phrase; fixing the cause beat adding reviewers. Try any pattern with `SIA_PATTERN=verifier|best_of_n|reviewers uv run sia-eval`.
 
 ---
 
@@ -275,7 +289,8 @@ scripts/cloud.sh down     # stop: no compute or public IP charges
 - [x] **M1 — Core loop:** Supervisor + Triage + Resolver in LangGraph, one ticket end to end, human approval interrupt
 - [x] **M2 — Evals:** 40 labelled golden cases + regression set, 7 deterministic checks, history, baseline gate
 - [ ] **M3 — Observability:** Langfuse tracing, cost per agent, first trace-driven postmortem
-- [ ] **M4 — Judge calibration:** LLM judge, agreement vs human labels, documented fixes
+- [x] **M4 — Orchestration patterns, measured:** verifier, best of N (`Send` fan-out), parallel reviewers vs a prompt fix (see spec 004)
+- [ ] **Judge calibration:** LLM judge, agreement vs human labels, documented fixes
 - [ ] **M4.5 — Model cascade:** tiered models with automatic escalation on failed review, adaptive starting tier, cost-vs-quality report
 - [ ] **M4.6 — Triage router experiment:** LLM vs small embedding classifier for intent, compared on accuracy, cost and latency
 - [ ] **M5 — Researcher + Compliance:** RAG over docs via MCP, PII redaction, Bedrock Guardrails

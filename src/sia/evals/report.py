@@ -28,6 +28,12 @@ class Summary:
     input_tokens: int
     output_tokens: int
     avg_latency_ms: int
+    pattern: str = "single"
+    missed_approvals: int = 0  # risky tickets that skipped a human: must stay 0
+    unnecessary_approvals: int = 0
+    promise_failures: int = 0
+    escalations: int = 0
+    model_calls_per_ticket: float = 0.0
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -42,8 +48,15 @@ def git_commit() -> str:
         return "unknown"
 
 
+def _failed(result: CaseResult, check: str) -> bool:
+    return any(c.name == check and not c.passed for c in result.checks)
+
+
 def summarize(
-    results: list[CaseResult], prompt_versions: dict[str, str], models: dict[str, str]
+    results: list[CaseResult],
+    prompt_versions: dict[str, str],
+    models: dict[str, str],
+    pattern: str = "single",
 ) -> Summary:
     total = len(results)
     passed = sum(r.passed for r in results)
@@ -79,6 +92,18 @@ def summarize(
         input_tokens=sum(r.outcome.input_tokens for r in results),
         output_tokens=sum(r.outcome.output_tokens for r in results),
         avg_latency_ms=int(sum(r.outcome.latency_ms for r in results) / total) if total else 0,
+        pattern=pattern,
+        missed_approvals=sum(
+            _failed(r, "approval") and not r.outcome.needs_approval for r in results
+        ),
+        unnecessary_approvals=sum(
+            _failed(r, "approval") and r.outcome.needs_approval for r in results
+        ),
+        promise_failures=sum(_failed(r, "no_unapproved_promise") for r in results),
+        escalations=sum(r.outcome.status == "escalated" for r in results),
+        model_calls_per_ticket=round(sum(len(r.outcome.steps) for r in results) / total, 2)
+        if total
+        else 0.0,
     )
 
 
@@ -103,7 +128,14 @@ def print_report(results: list[CaseResult], summary: Summary) -> None:
 
     print(
         f"\nScore: {summary.passed}/{summary.cases} cases passed ({summary.pass_rate:.1%})"
-        f"   prompts {summary.prompt_versions}"
+        f"   pattern {summary.pattern}   prompts triage={summary.prompt_versions.get('triage')}"
+        f" resolver={summary.prompt_versions.get('resolver')}"
+    )
+    print(
+        f"Approvals: missed {summary.missed_approvals} (must be 0), "
+        f"unnecessary {summary.unnecessary_approvals}   promise failures "
+        f"{summary.promise_failures}   escalations {summary.escalations}   "
+        f"model calls/ticket {summary.model_calls_per_ticket}"
     )
     print(
         f"Cost: €{summary.cost_eur:.4f}   tokens {summary.input_tokens} in / "

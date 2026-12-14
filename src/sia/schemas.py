@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import json
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Intent = Literal[
     "refund_request",
@@ -45,3 +46,28 @@ class ProposedAction(BaseModel):
 class Draft(BaseModel):
     reply: str = Field(description="The reply to send to the customer.")
     action: ProposedAction
+
+
+class ReviewResult(BaseModel):
+    passed: bool = Field(description="True only if the draft meets every rule in the rubric.")
+    issues: list[str] = Field(
+        default_factory=list,
+        description="Specific, actionable problems the Resolver should fix. Empty if passed.",
+    )
+
+    @field_validator("issues", mode="before")
+    @classmethod
+    def _accept_json_string(cls, value: Any) -> Any:
+        """Models sometimes return the list as a JSON string (seen in eval run G40)."""
+        if isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+            except json.JSONDecodeError:
+                return [value] if value.strip() else []
+            return parsed if isinstance(parsed, list) else [str(parsed)]
+        return value
+
+
+class SelectorResult(BaseModel):
+    best_index: int = Field(ge=0, description="Index of the best draft in the list shown.")
+    reason: str = Field(description="One short sentence explaining the choice.")

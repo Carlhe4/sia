@@ -17,6 +17,7 @@ dependencies = [
 [project.scripts]
 sia = "sia.cli:main"
 sia-eval = "sia.evals.cli:entrypoint"
+sia-eval-compare = "sia.evals.compare:main"
 sia-api = "sia.api:main"
 sia-graph = "sia.cli:graph_main"
 

@@ -11,7 +11,15 @@ from pathlib import Path
 
 PROMPT_DIR = Path(__file__).parent
 
-DEFAULT_VERSIONS: dict[str, str] = {"triage": "v2", "resolver": "v1"}
+DEFAULT_VERSIONS: dict[str, str] = {
+    "triage": "v2",
+    "resolver": "v2",
+    "verifier": "v1",
+    "selector": "v1",
+    "reviewer_promise": "v1",
+    "reviewer_tone": "v1",
+    "reviewer_action": "v1",
+}
 
 
 def active_version(agent: str) -> str:

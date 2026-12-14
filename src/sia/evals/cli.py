@@ -52,7 +52,11 @@ def main(argv: list[str] | None = None) -> int:
     models = {agent: alias for agent, alias in DEFAULT_SETTINGS.agent_models.items()}
     specs = default_models()
     model_ids = {agent: specs[alias].model_id for agent, alias in models.items()}
-    print(f"Running {len(cases)} cases   prompts {versions}   models {model_ids}")
+    pattern = DEFAULT_SETTINGS.pattern
+    print(
+        f"Running {len(cases)} cases   pattern {pattern}   triage={versions['triage']} "
+        f"resolver={versions['resolver']}   models {sorted(set(model_ids.values()))}"
+    )
 
     def progress(result: CaseResult) -> None:
         mark = "✓" if result.passed else "✗"
@@ -62,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     results = run_suite(cases, model, workers=args.workers, on_result=progress)
     print()
 
-    summary = summarize(results, versions, model_ids)
+    summary = summarize(results, versions, model_ids, pattern)
     print_report(results, summary)
     path = save_results(results, summary, EVAL_DIR / "results")
     print(f"Details: {path}")

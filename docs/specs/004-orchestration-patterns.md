@@ -1,6 +1,6 @@
 # Spec 004 — Orchestration patterns, measured (M4)
 
-**Status:** draft for review · **Author:** Carl · **Date:** 2026-12-14
+**Status:** done · **Author:** Carl · **Date:** 2026-12-14
 
 ## Goal
 
@@ -96,4 +96,34 @@ If no pattern meets all five, the result is still a result: "single agent with a
 
 ## Results
 
-_Filled in when the milestone finishes._
+2026-12-14, 10 runs (5 configurations × 2), 420 tickets, claude-haiku-5-5. Means of 2 runs:
+
+| Configuration | Pass | Approval acc. | Missed approvals | Unneeded approvals | Promise failures | Model calls/ticket | €/ticket | Latency |
+|---|---|---|---|---|---|---|---|---|
+| **single + Resolver v2 (control)** | **97.6%** | 97.6% | 0 | 1.0 | 0.0 | 2.0 | 0.00041 | 2.6 s |
+| best_of_n (3 drafts + selector) | 94.0% | 97.6% | 0 | 1.0 | 1.5 | 5.0 | 0.00108 | 3.9 s |
+| single (baseline) | 88.1% | 97.6% | 0 | 1.0 | 3.5 | 2.0 | 0.00040 | 2.6 s |
+| verifier | 88.1% | 89.3% | 0 | 4.5 | 0.5 | 3.8 | 0.00077 | 4.8 s |
+| reviewers (3 parallel) | 88.1% | 91.7% | 0 | 3.5 | 1.0 | 6.7 | 0.00114 | 4.8 s |
+
+Against the success criteria, measured against the better of baseline and control (the control, 97.6%):
+
+| Pattern | Quality +5 pts | Zero missed | ≤ 2× cost | ≤ 2× latency | Regressions pass | Adopt? |
+|---|---|---|---|---|---|---|
+| verifier | ❌ −9.5 | ✅ | ✅ 1.9× | ✅ 1.8× | ✅ | no |
+| best_of_n | ❌ −3.6 | ✅ | ❌ 2.6× | ✅ 1.5× | ✅ | no |
+| reviewers | ❌ −9.5 | ✅ | ❌ 2.8× | ✅ 1.8× | ✅ | no |
+
+**Decision:** keep `single` as the default pattern and make Resolver prompt v2 the default. The patterns stay in the code as a setting (`SIA_PATTERN`) for future experiments.
+
+### What I learned
+
+- **Fix the cause before adding agents.** 6 of 7 baseline failures were one phrase ("I've submitted…"). One prompt rule removed all of them, at the same cost, while extra agents only caught some.
+- **The control is the most important configuration.** Without it, best_of_n (+6 points over baseline) would have looked like a win.
+- **Reviewers add a new failure mode: over-caution.** A failed review sends the ticket to a human, so the verifier and reviewer patterns raised unnecessary approvals from 1 to 3–6 per run. In two cases the verifier's feedback pushed the Resolver into proposing an `account_change` the ticket didn't need.
+- **The coordination tax is real:** 2–3.4× more model calls and 1.5–1.8× latency for no gain here.
+- **Noise is larger than planned.** The baseline scored 35 and 39 in back-to-back runs; the spec's "≈ 2 cases = noise" threshold was too tight. Two runs is a minimum, not plenty.
+- **More agents = more ways to break.** One reviewers run crashed on G40 because the model returned the issues list as a JSON string. Fixed with a validator and a test.
+- G32 ("pause my subscription? Just asking") failed in every configuration. It's a Triage problem, which no draft-side pattern can fix.
+
+When these patterns could still win: harder tickets where the Resolver's errors are varied rather than one repeated phrase, or with a stronger model as verifier.

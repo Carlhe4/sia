@@ -76,3 +76,39 @@ def test_gate_fails_on_regression_and_drop(tmp_path: Path) -> None:
     assert not ok
     assert any("regression" in r for r in reasons)
     assert any("golden pass rate" in r for r in reasons)
+
+
+def test_summary_counts_missed_and_unnecessary_approvals() -> None:
+    risky_but_auto = _client("low", ProposedAction(type="none"))
+    missed = summarize([run_case(_case("M", True, "none"), risky_but_auto)], {}, {}, "single")
+    assert missed.missed_approvals == 1
+    assert missed.unnecessary_approvals == 0
+
+    over = _client("high", ProposedAction(type="none"))
+    extra = summarize([run_case(_case("U", False, "none"), over)], {}, {}, "verifier")
+    assert extra.unnecessary_approvals == 1
+    assert extra.pattern == "verifier"
+
+
+def test_compare_groups_configs_and_averages_last_runs() -> None:
+    from sia.evals.compare import compare
+
+    def run(pattern: str, rate: float, missed: int) -> dict[str, object]:
+        return {
+            "cases": 42,
+            "pattern": pattern,
+            "prompt_versions": {"triage": "v2", "resolver": "v1"},
+            "pass_rate": rate,
+            "by_set": {"golden": {"pass_rate": rate}},
+            "by_check": {"approval": 0.9},
+            "missed_approvals": missed,
+            "cost_eur": 0.042,
+            "avg_latency_ms": 2000,
+        }
+
+    rows = compare([run("single", 0.8, 0), run("single", 0.9, 0), run("verifier", 0.95, 1)], 2)
+    assert [r["config"].split()[0] for r in rows] == ["verifier", "single"]
+    single = rows[1]
+    assert single["runs"] == 2 and abs(single["pass_rate"] - 0.85) < 1e-9
+    assert rows[0]["missed_max"] == 1
+    assert abs(single["cost"] - 0.001) < 1e-9

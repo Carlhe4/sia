@@ -7,6 +7,7 @@ model cascade later happens here, without touching the agents.
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -88,11 +89,13 @@ class FakeClient:
     def __init__(self, responses: Mapping[str, list[BaseModel]]) -> None:
         self._responses = {name: list(items) for name, items in responses.items()}
         self.calls: list[tuple[str, str]] = []  # (schema name, prompt) for assertions
+        self._lock = threading.Lock()  # parallel graph branches call generate() concurrently
 
     def generate(self, *, system: str, prompt: str, schema: type[T], alias: str) -> Generation[T]:
-        queue = self._responses[schema.__name__]
-        item = queue.pop(0) if len(queue) > 1 else queue[0]
-        self.calls.append((schema.__name__, prompt))
+        with self._lock:
+            queue = self._responses[schema.__name__]
+            item = queue.pop(0) if len(queue) > 1 else queue[0]
+            self.calls.append((schema.__name__, prompt))
         return Generation(
             output=schema.model_validate(item.model_dump()),
             model=f"fake-{alias}",

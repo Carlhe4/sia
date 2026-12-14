@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -46,15 +47,38 @@ def default_models() -> dict[str, ModelSpec]:
     }
 
 
+Pattern = Literal["single", "verifier", "best_of_n", "reviewers"]
+PATTERNS: tuple[str, ...] = ("single", "verifier", "best_of_n", "reviewers")
+
+
+def _env_pattern() -> Pattern:
+    value = os.getenv("SIA_PATTERN", "single")
+    if value not in PATTERNS:
+        raise ValueError(f"SIA_PATTERN must be one of {PATTERNS}, got {value!r}")
+    return value  # type: ignore[return-value]
+
+
 @dataclass(frozen=True)
 class Settings:
-    # Which model alias each agent starts on. Milestone 1 = one tier; the cascade comes in M4.5.
+    # Which model alias each agent uses. The cascade (cheap -> strong) comes in a later milestone.
     agent_models: dict[str, str] = field(
-        default_factory=lambda: {"triage": "small", "resolver": "small"}
+        default_factory=lambda: {
+            "triage": "small",
+            "resolver": "small",
+            "verifier": "small",
+            "selector": "small",
+            "reviewer_promise": "small",
+            "reviewer_tone": "small",
+            "reviewer_action": "small",
+        }
     )
-    max_steps: int = 12
+    # Orchestration pattern between triage and approval (spec 004). Env: SIA_PATTERN.
+    pattern: Pattern = field(default_factory=_env_pattern)
+    best_of_n: int = 3
+    max_auto_revisions: int = 1  # verifier/reviewers may send a draft back this many times
+    max_steps: int = 20
     max_cost_eur: float = 0.50
-    max_resolver_attempts: int = 2
+    max_resolver_attempts: int = 2  # human rejections before escalating
     refund_auto_limit_eur: float = 50.0
 
 
