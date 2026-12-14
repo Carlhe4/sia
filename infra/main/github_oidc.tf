@@ -28,10 +28,13 @@ data "aws_iam_policy_document" "github_assume" {
     }
 
     # Only workflows running on the main branch of this one repository.
+    # The repo uses GitHub's immutable subject format: owner and repository IDs are part of
+    # the claim, so a renamed or re-created repository with the same name can't match.
+    # Check the prefix with: gh api repos/<owner>/<repo>/actions/oidc/customization/sub
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = ["${var.github_oidc_sub_prefix}:ref:refs/heads/main"]
     }
   }
 }

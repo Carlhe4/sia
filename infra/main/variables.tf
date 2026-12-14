@@ -59,10 +59,10 @@ variable "task_memory" {
   default     = 512
 }
 
-variable "github_repo" {
-  description = "GitHub repository allowed to deploy, as owner/name."
+variable "github_oidc_sub_prefix" {
+  description = "Subject prefix GitHub puts in OIDC tokens for this repository (immutable format with owner and repo IDs)."
   type        = string
-  default     = "Carlhe4/sia"
+  default     = "repo:Carlhe4@128396093/sia@1495478402"
 }
 
 variable "model_prices" {
