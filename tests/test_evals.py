@@ -112,3 +112,11 @@ def test_compare_groups_configs_and_averages_last_runs() -> None:
     assert single["runs"] == 2 and abs(single["pass_rate"] - 0.85) < 1e-9
     assert rows[0]["missed_max"] == 1
     assert abs(single["cost"] - 0.001) < 1e-9
+
+
+def test_errored_runs_are_not_counted_as_approval_misses() -> None:
+    broken = FakeClient({})  # every model call fails, like a missing API key
+    summary = summarize([run_case(_case("E", True, "refund"), broken)], {}, {}, "single")
+    assert summary.errors == 1
+    assert summary.missed_approvals == 0
+    assert summary.passed == 0

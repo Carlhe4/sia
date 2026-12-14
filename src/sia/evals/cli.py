@@ -28,7 +28,12 @@ EVAL_DIR = Path("evals")
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     parser = argparse.ArgumentParser(description="Run the eval suite.")
-    parser.add_argument("--set", choices=["golden", "regression", "all"], default="all")
+    parser.add_argument(
+        "--set",
+        choices=["golden", "regression", "all", "hard_dev", "hard_holdout"],
+        default="all",
+        help="all = golden + regression (the gated sets). Hard sets run only when named.",
+    )
     parser.add_argument("--limit", type=int, default=0, help="Only run the first N cases")
     parser.add_argument("--only", nargs="*", default=[], help="Only run these case ids")
     parser.add_argument("--workers", type=int, default=4)

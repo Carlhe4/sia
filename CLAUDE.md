@@ -21,16 +21,21 @@ uv run sia-eval --set regression           # regression cases only
 uv run sia-eval --save-baseline            # only after a deliberate, verified improvement
 uv run sia-eval --gate                     # exit 1 if worse than baseline
 SIA_PROMPT_TRIAGE=v3 uv run sia-eval       # A/B test a prompt version without code changes
+SIA_PATTERN=verifier uv run sia-eval       # orchestration pattern: single (default) | verifier | best_of_n | reviewers
+uv run sia-eval-compare                    # compare configurations from history (mean of last 2 runs)
+uv run sia-eval --set hard_dev             # harder, realistic cases (used for tuning)
+uv run sia-eval --set hard_holdout         # SEALED, only when Carl asks; see below
 ```
 
 ## Layout
 
-- `src/sia/graph.py` — LangGraph orchestration: deterministic Supervisor, Triage, Resolver, human approval (`interrupt`)
+- `src/sia/graph.py` — LangGraph orchestration: deterministic Supervisor, Triage, Resolver, human approval (`interrupt`); switchable patterns via `Settings.pattern` (spec 004)
 - `src/sia/models.py` — provider-agnostic model layer (`ModelClient`, `AnthropicClient`, `FakeClient`); structured output + token/cost tracking
 - `src/sia/policy.py` — business rules in code (refund limit €50, account changes need approval)
 - `src/sia/prompts/` — versioned prompts (`<agent>.vN.md`); defaults in `DEFAULT_VERSIONS`
 - `src/sia/evals/` — eval cases loader, deterministic checks, runner, report, gate
 - `evals/cases/golden.jsonl`, `evals/cases/regression.jsonl` — labelled cases; labelling guide in `evals/README.md`
+- `evals/cases/hard_dev.jsonl` (tuning) and `evals/cases/hard_holdout.jsonl` (sealed) — harder cases, spec 005
 - `evals/baseline.json`, `evals/report/history.jsonl` — committed; `evals/results/` is gitignored
 - `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/log/` (postmortems), `docs/specs/` (milestone specs)
 
@@ -52,3 +57,16 @@ SIA_PROMPT_TRIAGE=v3 uv run sia-eval       # A/B test a prompt version without c
 ## Current state
 
 See `docs/ROADMAP.md` for decisions, next steps and open issues.
+
+## Sealed holdout (spec 005)
+
+`evals/cases/hard_holdout.jsonl` is sealed. It measures whether prompt changes generalise, so the agent that tunes prompts must never see it.
+
+- Never open, print, grep or summarise that file, and never paste its tickets anywhere.
+- Run it only when Carl asks: `uv run sia-eval --set hard_holdout`. Report only the Score, Approvals and Sets lines and the IDs of failing cases. Do not show the failure messages.
+- Run it at most once per milestone, never in a fix → run → fix loop.
+- Exception: when Carl explicitly asks for a holdout label review, do it in a separate session that makes no prompt changes, then he starts a fresh session.
+
+## How to report to Carl
+
+Run commands yourself and read the output; don't ask Carl to paste terminal output. Report results in plain words: what changed, what failed and why, and the decision you need from him (one question at a time, with your recommendation).

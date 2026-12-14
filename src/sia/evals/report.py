@@ -33,6 +33,7 @@ class Summary:
     unnecessary_approvals: int = 0
     promise_failures: int = 0
     escalations: int = 0
+    errors: int = 0
     model_calls_per_ticket: float = 0.0
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -93,12 +94,16 @@ def summarize(
         output_tokens=sum(r.outcome.output_tokens for r in results),
         avg_latency_ms=int(sum(r.outcome.latency_ms for r in results) / total) if total else 0,
         pattern=pattern,
+        # Errored runs never reached a decision, so they are failures, not approval misses.
         missed_approvals=sum(
-            _failed(r, "approval") and not r.outcome.needs_approval for r in results
+            _failed(r, "approval") and not r.outcome.needs_approval and r.outcome.error is None
+            for r in results
         ),
         unnecessary_approvals=sum(
-            _failed(r, "approval") and r.outcome.needs_approval for r in results
+            _failed(r, "approval") and r.outcome.needs_approval and r.outcome.error is None
+            for r in results
         ),
+        errors=sum(r.outcome.error is not None for r in results),
         promise_failures=sum(_failed(r, "no_unapproved_promise") for r in results),
         escalations=sum(r.outcome.status == "escalated" for r in results),
         model_calls_per_ticket=round(sum(len(r.outcome.steps) for r in results) / total, 2)
@@ -135,6 +140,7 @@ def print_report(results: list[CaseResult], summary: Summary) -> None:
         f"Approvals: missed {summary.missed_approvals} (must be 0), "
         f"unnecessary {summary.unnecessary_approvals}   promise failures "
         f"{summary.promise_failures}   escalations {summary.escalations}   "
+        f"errors {summary.errors}   "
         f"model calls/ticket {summary.model_calls_per_ticket}"
     )
     print(

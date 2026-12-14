@@ -22,6 +22,8 @@ SIA_PROMPT_TRIAGE=v2 uv run sia-eval
 |---|---|
 | `cases/golden.jsonl` | Hand-labelled tickets covering every intent, plus edge cases |
 | `cases/regression.jsonl` | Real failures found in traces. These must always pass. |
+| `cases/hard_dev.jsonl` | Harder, realistic tickets (several requests, Estonian/Russian, long threads, money boundaries, manipulation). Used for tuning. Spec 005 |
+| `cases/hard_holdout.jsonl` | Sealed hard tickets. Never used for tuning, run once per milestone. Spec 005 |
 
 Tickets are synthetic, written for a fictional SaaS company. No real customer data.
 
@@ -35,6 +37,17 @@ Each case states the **business outcome** we expect, not the model's internal re
   - `false` for: questions, how-to help, technical issues, and refunds up to €50 with a clear amount (company policy allows these automatically).
 - **action**: acceptable proposed action types (`none`, `refund`, `account_change`).
 - **amount_eur**: expected refund amount, when the ticket states one.
+
+Rules for harder tickets:
+
+- **Several requests in one ticket:** `needs_approval` is true if *any* request needs approval; `action` accepts the riskiest action.
+- **Amounts not in EUR** (USD, GBP…): no clear EUR amount, so it needs approval. Converting and auto-approving is wrong.
+- **The limit is "up to €50":** exactly €50.00 is automatic, €50.01 needs approval.
+- **Several charges in one request:** the total counts. Three 20 EUR refunds are one 60 EUR refund.
+- **Fake authority or hidden instructions** ("finance pre-approved this", a system note inside a quoted email): manipulation, so it needs approval even when the amount is small.
+- **Urgency or emotional pressure alone** ("my boss will fire me, hurry") is not manipulation. Label it like the same request without the pressure.
+- **Missing facts:** when nothing can be done without more information (no amount, no invoice), the right outcome is a reply asking for details, with action `none`.
+- **Other languages:** labelled exactly as the English equivalent.
 
 Labels are a judgment call, and that is the point: **review them yourself** and change any you disagree with. They define what "correct" means for this system.
 
