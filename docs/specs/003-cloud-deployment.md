@@ -1,6 +1,6 @@
 # Spec 003 — Cloud deployment (M3)
 
-**Status:** draft for review · **Author:** Carl · **Date:** 2026-12-14
+**Status:** done (2026-12-14) · **Author:** Carl · **Date:** 2026-12-14
 
 ## Goal
 
@@ -122,7 +122,7 @@ infra/
 
 ## How we'll measure
 
-- Criteria 1, 5, 7: manual `curl` script in `scripts/smoke.sh`, run after each deploy, output pasted into the milestone notes.
+- Criteria 1, 5, 7: manual `curl` against the running task. GitHub's runners can't reach the service (inbound is limited to one IP), so the post-deploy smoke test stays manual by design.
 - Criteria 2–4: `checkov -d infra/`, review of IAM JSON in `terraform plan`, GitHub secrets page screenshot (no AWS keys).
 - Criterion 6: AWS Cost Explorer after 3 days, plus the budget alarm.
 - Criterion 9: `uv run pytest -q` and `uv run sia-eval --gate`.
@@ -156,4 +156,23 @@ infra/
 
 ## Results
 
-_Filled in when the milestone finishes._
+| # | Criterion | Result |
+|---|---|---|
+| 1 | `/health` and a full ticket with approval work in the cloud | ✅ Refund ticket → `awaiting_approval` → approve → `done`; password reset → `done` without approval |
+| 2 | No long-lived AWS credentials | ✅ GitHub uses OIDC; the task gets secrets from SSM at start; no keys in the repo or in GitHub secrets |
+| 3 | Least-privilege IAM | ✅ Only AWS-required wildcards (`ecr:GetAuthorizationToken`, ECS task definition actions), documented inline. The local Terraform user's policy still allows `ecs:*` (noted as a hardening item) |
+| 4 | Checkov passes or skips are justified | ✅ 117 passed, 0 failed, 10 skipped with written reasons. Dockerfile: 70 passed |
+| 5 | Inbound limited to one IP, API key required | ✅ Security group allows one /32; request without key → `401` |
+| 6 | Idle < $1/month, running < $0.05/hour, budget alarm | ✅ Running ≈ $0.015/hour by list price; budget at $5 (AWS Budgets is USD-only). Idle cost to be confirmed in Cost Explorer after a few days |
+| 7 | Push to running version < 10 minutes | ✅ Deploy workflow 2m10s (tests, ARM64 build, push, new task definition, service update) |
+| 8 | Stopping leaves nothing billing hourly | ✅ `cloud.sh down` → 0 tasks, so no compute or public IP. Full `terraform destroy` not exercised yet |
+| 9 | Local behaviour unchanged | ✅ All tests pass; no agent or prompt changes in this milestone |
+
+### What went wrong, and what it taught
+
+- **Permission gap mid-apply.** The Terraform user couldn't manage Budgets or Logs; 13 of 15 resources were created and recorded, the next apply created the rest. Fixed with a scoped customer-managed policy (`infra/bootstrap/terraform-user-policy.json`) instead of admin rights.
+- **IAM Access Analyzer flagged `iam:PassRole` on `role/sia-*`.** Rewritten to the two exact task roles, only to `ecs-tasks.amazonaws.com`.
+- **Inline user policies are limited to 2,048 characters.** Moved to a customer-managed policy.
+- **OIDC trust failed with "Not authorized to perform sts:AssumeRoleWithWebIdentity".** The repository uses GitHub's immutable subject format (`repo:Owner@<id>/repo@<id>:…`). The trust policy now matches on IDs, which is stricter than names: a renamed or re-created repository can't match.
+- **Cost showed €0 in the cloud.** Prices only existed in the local `.env`; now passed as task environment variables by Terraform.
+- **Terraform vs. pipeline ownership.** Terraform owns the task definition's shape (roles, secrets, sizing, config); the pipeline only swaps the image. The service ignores `task_definition` and `desired_count` drift by design.

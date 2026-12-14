@@ -8,6 +8,7 @@ Living document. Update it when a milestone finishes or a decision changes.
 |---|---|
 | M1 — Core loop: Supervisor + Triage + Resolver, human approval, CI | ✅ done (`d7aadbc`) |
 | M2 — Eval suite: 42 cases, 7 checks, history, baseline, gate; Triage v2 | ✅ done (`296c949`) |
+| M3 — Cloud: Terraform, ECS Fargate, OIDC deploys, Checkov | ✅ done (spec 003 has results) |
 | Postmortem 001 — Triage over-escalation | ⏳ fill in the results table and "What I learned" |
 
 ### Eval history so far
@@ -23,7 +24,7 @@ Cost per full run: ~€0.017 on claude-haiku-5-5. Avg latency ~2.4 s per ticket.
 
 ## Next milestones (in this order)
 
-### M3 — Cloud deployment (next)
+### M3 — Cloud deployment ✅ done, see `docs/specs/003-cloud-deployment.md`
 
 Why first: run the system end to end in a real environment (container, infrastructure as code, keyless CI/CD) before adding more agents, building on existing AWS experience (VPC, IAM, security groups).
 
@@ -37,7 +38,7 @@ Scope:
 
 Start with `/milestone-spec` → `docs/specs/003-cloud-deployment.md`.
 
-### M4 — Orchestration patterns, measured
+### M4 — Orchestration patterns, measured (next)
 
 Implement as switchable LangGraph configurations, each run on the same 42 cases (2 runs each), compared with the single-agent baseline on score, cost and latency:
 1. Builder + Verifier — Verifier agent reviews drafts before human approval
@@ -60,7 +61,8 @@ Success criteria to set in the spec before building, e.g. a pattern is worth it 
 - **Resolver says "I've submitted a refund request"** (G02, G03, G04, G08). Biggest failure category. Candidate fix: Resolver prompt v2. Policy decision: describing a request as "passed on for review" is fine; claiming it was submitted/requested is not (consistent with the human rejection behind R-002).
 - **G32** "Can I pause my subscription? Just asking" → Triage v2 marks it high. Known edge case.
 - Promise check is pattern-based and brittle; replace with a calibrated LLM judge (see Later).
-- Prices in `.env` are USD values used as EUR approximations.
+- Prices in `.env` and Terraform are USD values used as EUR approximations.
+- Hardening backlog: narrow `ecs:*` in the Terraform user policy with tag conditions; VPC flow logs; lock down the default VPC; IAM Identity Center instead of an IAM user with access keys.
 
 ## Decisions log
 
