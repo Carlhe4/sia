@@ -36,6 +36,11 @@ resource "aws_ecs_task_definition" "app" {
     environment = [
       { name = "SIA_HOST", value = "0.0.0.0" },
       { name = "PORT", value = tostring(var.app_port) },
+      # Model prices per million tokens, for per-step cost tracking. Configuration, not secrets.
+      { name = "SIA_PRICE_SMALL_IN", value = tostring(var.model_prices.small_in) },
+      { name = "SIA_PRICE_SMALL_OUT", value = tostring(var.model_prices.small_out) },
+      { name = "SIA_PRICE_LARGE_IN", value = tostring(var.model_prices.large_in) },
+      { name = "SIA_PRICE_LARGE_OUT", value = tostring(var.model_prices.large_out) },
     ]
 
     # Injected by ECS at start from SSM; never stored in the task definition itself.

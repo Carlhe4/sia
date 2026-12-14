@@ -58,3 +58,25 @@ variable "task_memory" {
   type        = number
   default     = 512
 }
+
+variable "github_repo" {
+  description = "GitHub repository allowed to deploy, as owner/name."
+  type        = string
+  default     = "Carlhe4/sia"
+}
+
+variable "model_prices" {
+  description = "Model prices per million tokens (USD, from the provider's pricing page; used as approximate EUR)."
+  type = object({
+    small_in  = number
+    small_out = number
+    large_in  = number
+    large_out = number
+  })
+  default = {
+    small_in  = 0.10
+    small_out = 0.50
+    large_in  = 2
+    large_out = 10
+  }
+}
