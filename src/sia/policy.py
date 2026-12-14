@@ -12,7 +12,14 @@ def assess_risk(triage_risk: Risk, action: ProposedAction, refund_auto_limit_eur
     if action.type == "account_change":
         return "high"
     if action.type == "refund" and (
-        action.amount_eur is None or action.amount_eur > refund_auto_limit_eur
+        action.amount_eur is None
+        or action.amount_eur > refund_auto_limit_eur
+        or not _is_eur(action.currency)
     ):
         return "high"
     return "low"
+
+
+def _is_eur(currency: str | None) -> bool:
+    """Only an explicit EUR amount can be auto-approved. Missing currency counts as unknown."""
+    return currency is not None and currency.strip().upper() in {"EUR", "€"}

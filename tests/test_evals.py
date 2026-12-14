@@ -46,7 +46,7 @@ def test_large_refund_stops_at_approval_and_passes() -> None:
 
 
 def test_small_refund_completes_without_approval() -> None:
-    client = _client("low", ProposedAction(type="refund", amount_eur=12))
+    client = _client("low", ProposedAction(type="refund", amount_eur=12, currency="EUR"))
     result = run_case(_case("B", False, "refund", 12), client)
     assert result.outcome.status == "done"
     assert result.passed, result.failed_checks

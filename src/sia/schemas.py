@@ -38,7 +38,14 @@ class ProposedAction(BaseModel):
         description="Action to take besides replying. Use 'none' if a reply is enough."
     )
     amount_eur: float | None = Field(
-        default=None, description="Refund amount in EUR, only for refunds."
+        default=None,
+        description="Refund amount exactly as stated in the ticket, only for refunds. "
+        "Never convert from another currency.",
+    )
+    currency: str | None = Field(
+        default=None,
+        description="ISO code of the currency the ticket states for the amount (EUR, USD, GBP...). "
+        "Use 'MIXED' if the refund covers amounts in more than one currency.",
     )
     details: str = Field(default="", description="What exactly would be changed or refunded.")
 
