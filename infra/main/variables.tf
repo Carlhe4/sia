@@ -80,3 +80,14 @@ variable "model_prices" {
     large_out = 10
   }
 }
+
+variable "availability_zones" {
+  description = "Exactly two availability zones for the public subnets."
+  type        = list(string)
+  default     = ["eu-north-1a", "eu-north-1b"]
+
+  validation {
+    condition     = length(var.availability_zones) == 2
+    error_message = "Provide exactly two availability zones."
+  }
+}

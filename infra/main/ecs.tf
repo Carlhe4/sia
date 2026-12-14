@@ -1,4 +1,5 @@
 resource "aws_ecs_cluster" "main" {
+  #checkov:skip=CKV_AWS_65:Container Insights is billed per metric; basic CloudWatch metrics and logs are enough for a demo service
   name = "sia"
 
   # Container Insights costs extra per metric; basic CloudWatch metrics are enough for a demo.
@@ -68,6 +69,7 @@ resource "aws_ecs_task_definition" "app" {
 }
 
 resource "aws_ecs_service" "app" {
+  #checkov:skip=CKV_AWS_333:Deliberate lean topology (spec 003): no NAT or load balancer; inbound limited to one CIDR by the security group, plus API-key auth
   name            = "sia"
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.app.arn

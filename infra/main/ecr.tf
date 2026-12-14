@@ -1,4 +1,5 @@
 resource "aws_ecr_repository" "app" {
+  #checkov:skip=CKV_AWS_136:AES256 encryption at rest is enough for this project; a customer-managed KMS key adds cost with no compliance requirement
   name                 = "sia"
   image_tag_mutability = "IMMUTABLE" # every deploy is a new tag (the git SHA); tags can't be overwritten
 

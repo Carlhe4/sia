@@ -9,6 +9,10 @@ locals {
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV2_AWS_62:State bucket has no consumers that need event notifications
+  #checkov:skip=CKV_AWS_18:Access logging needs a separate log bucket; only one IAM user can reach this bucket
+  #checkov:skip=CKV_AWS_144:Single-region project; versioning covers recovery of state
+  #checkov:skip=CKV_AWS_145:SSE-S3 (AES256) encryption at rest is enough; a customer-managed KMS key adds cost with no compliance requirement
   bucket = local.bucket_name
 
   lifecycle {

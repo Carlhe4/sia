@@ -241,3 +241,6 @@ override.tf.json
 .terraformrc
 terraform.rc
 *.tfplan
+
+# Personal editor settings
+.vscode/

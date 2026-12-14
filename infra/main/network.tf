@@ -2,15 +2,13 @@
 # public subnets only, no NAT gateway, no load balancer. The task gets a public IP,
 # and the security group allows inbound traffic from one CIDR only.
 
-data "aws_availability_zones" "available" {
-  state = "available"
-}
-
+# Pinned explicitly so the subnet layout can't change when AWS adds or reorders zones.
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, 2)
+  azs = var.availability_zones
 }
 
 resource "aws_vpc" "main" {
+  #checkov:skip=CKV2_AWS_11:Flow logs add ingestion cost; acceptable risk for a demo with one inbound CIDR. Listed as a hardening option in the roadmap
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
