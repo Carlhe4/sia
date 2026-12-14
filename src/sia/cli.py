@@ -91,3 +91,8 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def graph_main() -> None:
+    """Print the real agent graph as a Mermaid diagram (`uv run sia-graph`)."""
+    print(build_graph(demo_client()).get_graph().draw_mermaid())

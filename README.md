@@ -58,6 +58,43 @@ flowchart LR
     CO -->|PR, gated by evals| S
 ```
 
+### The graph today
+
+Generated from the code with `uv run sia-graph`. Solid arrows always happen; dotted arrows are the Supervisor's routing decisions.
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	supervisor(supervisor)
+	triage(triage)
+	resolver(resolver)
+	human_approval(human_approval)
+	finalize(finalize)
+	escalate(escalate)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> supervisor;
+	human_approval --> supervisor;
+	resolver --> supervisor;
+	supervisor -.-> escalate;
+	supervisor -.-> finalize;
+	supervisor -.-> human_approval;
+	supervisor -.-> resolver;
+	supervisor -.-> triage;
+	triage --> supervisor;
+	escalate --> __end__;
+	finalize --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```
+
+The first diagram shows the target design; this one is what runs today.
+
 ### The agents
 
 | Agent | Job | Tools / permissions |

@@ -18,6 +18,7 @@ dependencies = [
 sia = "sia.cli:main"
 sia-eval = "sia.evals.cli:entrypoint"
 sia-api = "sia.api:main"
+sia-graph = "sia.cli:graph_main"
 
 [dependency-groups]
 dev = [

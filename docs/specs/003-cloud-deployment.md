@@ -115,7 +115,7 @@ infra/
 3. Deploy role trusted only from `main` of this repo; no `"Action": "*"` or `"Resource": "*"` except where AWS requires it (documented inline).
 4. Checkov passes in CI, or every skipped check has a written reason.
 5. Inbound access limited to one IP; API key required.
-6. Idle cost < $1/month; running cost < $0.05/hour; budget alarm at $10/month.
+6. Idle cost < $1/month; running cost < $0.05/hour; budget alarm at $5/month (AWS Budgets is USD-only).
 7. `git push` to running new version in < 10 minutes, with a smoke test on `/health`.
 8. `make down` (or documented command) leaves nothing that bills hourly.
 9. Local behaviour unchanged: all tests pass, eval score within normal variation of the baseline.
@@ -131,7 +131,7 @@ infra/
 
 | Risk | Mitigation |
 |---|---|
-| Forgetting to scale down → surprise bill | Budget alarm at $10; `make down`; default `desired_count = 0` |
+| Forgetting to scale down → surprise bill | Budget alarm at $5; `make down`; default `desired_count = 0` |
 | Public IP changes (home/school network) | `my_ip` is a Terraform variable; one command to update |
 | API key leaked | Rotate in SSM, restart task; key never in Terraform state |
 | Pending approvals lost on restart | Documented; Postgres checkpointer in a later milestone |
