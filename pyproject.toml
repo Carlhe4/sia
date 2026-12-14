@@ -7,17 +7,21 @@ requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
     "anthropic>=0.40",
+    "fastapi>=0.168.0",
     "langgraph>=1.0",
     "pydantic>=2.7",
     "python-dotenv>=1.0",
+    "uvicorn>=0.56.0",
 ]
 
 [project.scripts]
 sia = "sia.cli:main"
 sia-eval = "sia.evals.cli:entrypoint"
+sia-api = "sia.api:main"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=1.11",
     "pre-commit>=3.7",
     "pytest>=8.0",
