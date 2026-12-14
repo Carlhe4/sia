@@ -18,3 +18,20 @@ jobs:
         run: uv run mypy
       - name: Tests
         run: uv run pytest -q
+
+  iac-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform format
+        run: terraform fmt -check -recursive infra
+      - name: Terraform validate
+        run: |
+          for dir in infra/bootstrap infra/main; do
+            terraform -chdir=$dir init -backend=false -input=false
+            terraform -chdir=$dir validate
+          done
+      - uses: astral-sh/setup-uv@v5
+      - name: Checkov (Terraform + Dockerfile)
+        run: uvx checkov -d . --framework terraform dockerfile --compact --quiet --skip-download
