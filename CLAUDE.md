@@ -2,9 +2,9 @@
 
 A LangGraph multi-agent system that resolves customer-support tickets and measurably improves itself: every failure becomes a test, every change is gated by evals, a human approves risky actions.
 
-## Why this repo exists
+## How we work
 
-Portfolio project for Carl (TalTech Business IT student, no job experience yet). Target roles in Estonia: AI/agent engineer, software developer, DevOps, cloud engineer. The repo must show production habits, not demos: specs before code, measured results, small reviewed commits, security by default.
+The goal is production habits, not demos: specs before code, measured results, small reviewed commits, security by default.
 
 **Carl reviews and understands every change.** Explain design decisions briefly, keep diffs small, never commit for him without being asked.
 

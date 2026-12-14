@@ -8,7 +8,7 @@ description: Write a one-page spec for the next milestone in docs/specs/ before 
 1. Read `docs/ROADMAP.md` for the milestone's scope and the reasons behind it, and `docs/ARCHITECTURE.md` for constraints.
 2. Create `docs/specs/NNN-short-slug.md` (NNN = milestone number) with:
    - **Goal** — one or two sentences: what question does this milestone answer or what capability does it add?
-   - **Why now** — link to roles/decisions in the roadmap.
+   - **Why now** — link to the relevant decisions in the roadmap.
    - **Scope** — in / explicitly out.
    - **Design** — components, data flow, files to add or change. Keep it short; diagrams in mermaid if useful.
    - **Success criteria** — measurable, decided before building (eval score, missed approvals = 0, cost ceiling, latency, tests, security properties). For infra: e.g. no long-lived keys, least-privilege IAM, budget alarm, tear-down works.

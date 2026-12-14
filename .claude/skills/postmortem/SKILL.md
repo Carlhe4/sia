@@ -10,4 +10,4 @@ description: Write an engineering postmortem in docs/log/ for a failure that was
 3. Evidence must come from real runs: `evals/report/history.jsonl` and `evals/results/*.json`. Never estimate or round in a way that changes meaning. Include missed approvals (safety) and cost, not just score.
 4. Leave **What I learned** as a placeholder for Carl to write in his own words, unless he dictates it.
 5. Link the regression case id(s) and the commit that shipped the fix.
-6. Keep it under one page. Plain language; an interviewer should understand it in two minutes.
+6. Keep it under one page. Plain language; someone new to the project should understand it in two minutes.

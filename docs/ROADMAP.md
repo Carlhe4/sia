@@ -25,7 +25,7 @@ Cost per full run: ~€0.017 on claude-haiku-5-5. Avg latency ~2.4 s per ticket.
 
 ### M3 — Cloud deployment (next)
 
-Why first: opens cloud and DevOps roles as well as AI roles, uses existing AWS skills (VPC, IAM, security groups), matches Luminor's AI Platform Engineer listing (AWS, Terraform, Bedrock).
+Why first: run the system end to end in a real environment (container, infrastructure as code, keyless CI/CD) before adding more agents, building on existing AWS experience (VPC, IAM, security groups).
 
 Scope:
 - Dockerfile for the app
@@ -69,13 +69,5 @@ Success criteria to set in the spec before building, e.g. a pattern is worth it 
 - Anthropic API over local models: 8 GB RAM Mac can't run useful local models; API cost is fractions of a cent per ticket.
 - Refund auto-limit €50 lives in `policy.py`; Triage v2 no longer treats money as a risk signal.
 - Eval labels describe business outcomes; label guide in `evals/README.md`. Carl owns the labels.
-- Cloud milestone before orchestration patterns (broader job relevance).
+- Cloud milestone before orchestration patterns: get a real deployment path first, then add complexity.
 
-## Job applications (context)
-
-Checked 2026-12-13; re-verify before applying.
-- Proekspert — AI Engineer, closes 01.01.2027
-- Bolt — Applied AI Engineer, Operations Automation (experienced), closes 04.01.2027 on cv.ee / 10.01.2027 on CV Keskus
-- Hubtal — Junior Product Engineer (realistic now)
-- Génie Declic — paid AI & Software Engineering internship (TalTech portal), until 28.02.2027
-- Luminor — AI Platform Engineer, closes 18.12.2026
