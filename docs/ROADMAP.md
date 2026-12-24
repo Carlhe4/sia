@@ -60,6 +60,7 @@ Success criteria to set in the spec before building, e.g. a pattern is worth it 
 - Researcher (RAG via MCP) and Compliance agents
 - Coach agent proposing prompt fixes as PRs, gated by evals
 - React command console: live graph, approval queue, replay
+- Wider stack once needed: MCP tool servers, Amazon Bedrock (+ Guardrails) and OpenAI adapters, PostgreSQL + pgvector, RDS
 - Eval gate in GitHub Actions on PRs (needs an `ANTHROPIC_API_KEY` repo secret; use a separate key)
 
 ## Open issues
